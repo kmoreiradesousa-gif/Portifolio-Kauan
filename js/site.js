@@ -127,7 +127,7 @@ order();
 /* final: KN em metal e o personagem caindo no lugar do bico da logo */
 const big = $('#knbig'), foot = $('footer'), nib = knMascot($('#nib')), bigM = { x: 0, y: 0 }; let bigMetal = null, land = 0, hop = -9, joyed = false;
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); bigMetal = knMetal(big.querySelector('canvas'), 'i/kn_n.png', 'i/kn_a.png', bigM, ok => big.classList.toggle('live', ok)); } }, { rootMargin: '900px' }).observe(foot);
-new IntersectionObserver(e => { const r = e[0].intersectionRatio; if (r > .3 && !land) { land = performance.now() / 1000; joyed = false; } if (!r) land = 0; }, { threshold: [0, .32] }).observe(big);
+new IntersectionObserver(e => { const r = e[0].intersectionRatio; if (r > .55 && !land) { land = performance.now() / 1000; joyed = false; } if (!r) land = 0; }, { threshold: [0, .57] }).observe(big);
 big.onclick = () => { const t = performance.now() / 1000; if (t - hop > .9) { hop = t; nib.joy = t + 1.4; } };
 const spring = (x, f, d) => x <= 0 ? 0 : 1 - Math.exp(-d * x) * Math.cos(f * 6.283 * x);
 function frameFoot(t) {
@@ -136,12 +136,13 @@ function frameFoot(t) {
   const tilt = `translateY(${(1 - up) * 46}%) rotateX(${(1 - up) * -38 - nib.y * 5}deg) rotateY(${nib.x * 11}deg)`;
   big.children[0].style.transform = big.children[1].style.transform = tilt;
   // queda com quique, amassando no impacto
-  let y = 0, q = 0, rot = 0; const b = a - .55;
-  if (b < .5) { const p = Math.max(0, b / .5); y = -(1 - p * p) * innerHeight * .95; rot = (1 - p) * -200; }
+  // nasce no espaço vazio acima do KN (nunca em cima do pedido) e só aparece quando começa a cair
+  let y = 0, q = 0, rot = 0, sz = 1; const b = a - .55, room = big.offsetTop + big.clientHeight * .138 + parseFloat(getComputedStyle($('#pedido')).paddingBottom) * .55 - $('#nib').offsetHeight * .4;
+  if (b < .5) { const p = Math.max(0, b / .5); y = -(1 - p * p) * room; rot = (1 - p) * -200; sz = Math.min(1, p * 2.4); }
   else { let u = b - .5, h = W * .3, d = .52; for (let i = 0; i < 3 && u > 0; i++) { if (u < d) { y = -h * 4 * (u / d) * (1 - u / d); q = Math.max(0, 1 - u / .13) * (.3 - i * .09); u = 0; break; } u -= d; h *= .32; d *= .6; } if (!joyed && b > .55) { joyed = true; nib.joy = t + 1.5; } }
   const k = (t - hop) / .8; if (k > 0 && k < 1.2) { if (k < 1) { y -= W * .36 * 4 * k * (1 - k); rot += k * k * (3 - 2 * k) * 360; } else q = Math.max(q, (1.2 - k) * 1.3); }
   if (y === 0) y = Math.sin(t * 1.7) * W * .006;
-  $('#nib').style.transform = `translate(${nib.x * W * .012}px,${y}px) rotate(${rot + nib.x * 6}deg) scale(${1 + q},${1 - q})`;
+  $('#nib').style.transform = `translate(${nib.x * W * .012}px,${y}px) rotate(${rot + nib.x * 6}deg) scale(${(1 + q) * sz},${(1 - q) * sz})`; $('#nib').style.visibility = b > 0 ? 'visible' : 'hidden';
   if (performance.now() - mas.seen > 2500) { nib.tx = Math.sin(t * .8) * .8; nib.ty = Math.sin(t * .55) * .4; } else { const r = big.getBoundingClientRect(); nib.tx = Math.max(-1, Math.min(1, (ptr.x - r.x - r.width * .94) / (innerWidth * .4))); nib.ty = Math.max(-1, Math.min(1, (ptr.y - r.y - r.height * .14) / (innerHeight * .4))); }
   nib.frame(still ? 2 : t);
 }
@@ -154,8 +155,8 @@ const tone = () => { let light = false; for (const z of zones) { const r = z.get
 /* laço único de animação, só mexe no que está na tela */
 const how = $('.path'), top_ = $('#top'), hero = $('.hero'); let last = 0, slowN = 0, count = 0;
 function frame(now) {
-  // computador mais fraco: baixa a resolução do metal até ficar liso
-  if (last && !document.hidden) { count++; if (now / 1000 - last > .03) slowN++; if (count === 90) { if (slowN > 45 && knMetal.q > .35) knMetal.q *= .65; count = slowN = 0; } }
+  // computador mais fraco: alivia o metal e o desfoque do vidro
+  if (last && !document.hidden) { count++; if (now / 1000 - last > .03) slowN++; if (count === 90) { if (slowN > 45 && knMetal.lite < 2) { knMetal.lite++; document.documentElement.classList.add('lite'); } count = slowN = 0; } }
   const t = now / 1000, dt = Math.min(.05, t - last); last = t; const sy = scrollY, vh = innerHeight;
   tone(); if (foot.getBoundingClientRect().top < vh + 60) frameFoot(t);
   if (sy < hero.offsetHeight) {
