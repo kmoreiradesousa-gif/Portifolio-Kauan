@@ -1,5 +1,7 @@
 {
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $ = s => document.querySelector(s), still = document.documentElement.classList.contains('still');
+$('#motion').textContent = still ? 'Ligar animações' : 'Pausar animações';
+$('#motion').onclick = () => { try { localStorage.setItem('kn-motion', still ? 'on' : 'off'); } catch {} scrollTo(0, 0); location.reload(); };
 const WA = m => 'https://wa.me/5599981164294?text=' + encodeURIComponent(m);
 const CLIENTS = [
   { n: 'Hotel Sertão de Patos', logo: 'i/l-hotel.jpg', p: 'Site com reserva online', url: 'https://hotelsertaodepatos.com.br' },
@@ -150,8 +152,10 @@ const zones = [...document.querySelectorAll('main > section')];
 const tone = () => { let light = false; for (const z of zones) { const r = z.getBoundingClientRect(); if (r.top <= 38 && r.bottom > 38) { light = z === need ? NEEDS[cur].f !== '#fff' : z.id === 'como'; break; } } if (light !== tone.v) { tone.v = light; top_.classList.toggle('lt', light); top_.style.setProperty('--ht', light ? '#110A1E' : '#fff'); } };
 
 /* laço único de animação, só mexe no que está na tela */
-const how = $('.path'), top_ = $('#top'), hero = $('.hero'); let last = 0;
+const how = $('.path'), top_ = $('#top'), hero = $('.hero'); let last = 0, slowN = 0, count = 0;
 function frame(now) {
+  // computador mais fraco: baixa a resolução do metal até ficar liso
+  if (last && !document.hidden) { count++; if (now / 1000 - last > .03) slowN++; if (count === 90) { if (slowN > 45 && knMetal.q > .35) knMetal.q *= .65; count = slowN = 0; } }
   const t = now / 1000, dt = Math.min(.05, t - last); last = t; const sy = scrollY, vh = innerHeight;
   tone(); if (foot.getBoundingClientRect().top < vh + 60) frameFoot(t);
   if (sy < hero.offsetHeight) {

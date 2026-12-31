@@ -48,7 +48,7 @@ function knMetal(cv, nsrc, asrc, m, ready) {
       tex(2, 'L', () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, lut()), gl.REPEAT);
       const ut = gl.getUniformLocation(p, 't'), uk = gl.getUniformLocation(p, 'k'), ux = gl.getUniformLocation(p, 'x'), ur = gl.getUniformLocation(p, 'r');
       draw = t => {
-        const k = Math.min(devicePixelRatio || 1, 3, 1000 / (cv.clientWidth || 1)), w = Math.round(cv.clientWidth * k) || 1, h = Math.round(cv.clientHeight * k) || 1;
+        const k = Math.min(devicePixelRatio || 1, 3, 1000 / (cv.clientWidth || 1)) * knMetal.q, w = Math.round(cv.clientWidth * k) || 1, h = Math.round(cv.clientHeight * k) || 1;
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
         gl.uniform2f(ux, .8 / w, .8 / h); gl.uniform1f(ur, w / h);
         gl.uniform1f(ut, t); gl.uniform2f(uk, m.x, m.y); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -59,6 +59,8 @@ function knMetal(cv, nsrc, asrc, m, ready) {
   }
   return { draw: t => { if (draw) draw(t); } };
 }
+
+knMetal.q = 1;
 
 function knMascot(el) {
   el.innerHTML = '<img src="i/mascote.webp" alt="" class="m-img"><canvas></canvas><svg viewBox="-320 -320 640 640" aria-hidden="true"><g class="m-face"><g class="m-eye" data-x="-74"><ellipse rx="42" ry="55" fill="#fff"/><ellipse class="m-pup" rx="29" ry="41" fill="#0d0618"/><circle class="m-pup" cx="-9" cy="-16" r="10" fill="#fff"/></g><g class="m-eye" data-x="74"><ellipse rx="42" ry="55" fill="#fff"/><ellipse class="m-pup" rx="29" ry="41" fill="#0d0618"/><circle class="m-pup" cx="-9" cy="-16" r="10" fill="#fff"/></g><g class="m-joy" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"><path d="M-110-30Q-74-82-38-30M38-30Q74-82 110-30"/></g><ellipse class="m-mouth" cy="66" rx="21" ry="20" fill="#0d0618" stroke="#fff" stroke-width="7"/></g></svg>';
